@@ -5,8 +5,18 @@
 
 ## 기술 스택
 
-- 현재: Node.js, NestJS, TypeScript, Zod, Jest
-- 예정: PostgreSQL, Prisma, Redis, k6
+| 구분 | 기술 | 상태 |
+| --- | --- | --- |
+| Runtime | Node.js 24 LTS | 사용 중 |
+| Framework | NestJS 11 | 사용 중 |
+| Language | TypeScript | 사용 중 |
+| Validation | Zod | 사용 중 |
+| Test | Jest, Supertest | 사용 중 |
+| Database | PostgreSQL | 예정 |
+| ORM | Prisma 7 | 예정 |
+| Cache / Rate limit | Redis | 예정 |
+| Load test | k6 | 예정 |
+| Infra / CI | Docker Compose, GitHub Actions | 예정 |
 
 ## 실행 방법
 
