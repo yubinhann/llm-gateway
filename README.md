@@ -12,8 +12,8 @@
 | Language | TypeScript | 사용 중 |
 | Validation | Zod | 사용 중 |
 | Test | Jest, Supertest | 사용 중 |
-| Database | PostgreSQL | 예정 |
-| ORM | Prisma 7 | 예정 |
+| Database | PostgreSQL | 사용 중 |
+| ORM | Prisma 7 | 사용 중 |
 | Cache / Rate limit | Redis | 예정 |
 | Load test | k6 | 예정 |
 | Infra / CI | Docker Compose, GitHub Actions | 예정 |
@@ -22,6 +22,10 @@
 
 ```bash
 npm install
+docker compose up -d
+# .env에 DATABASE_URL, ADMIN_TOKEN 설정
+npx prisma migrate dev
+npx prisma generate
 npm run start:dev
 ```
 
@@ -55,7 +59,7 @@ npm run test:e2e
 ## 진행 상황
 
 - [x] 채팅 API, 요청 검증, Mock 제공자, e2e 테스트
-- [ ] API 키 발급·인증
+- [x] API 키 발급·인증
 - [ ] SSE 스트리밍, 실제 제공자 연결
 - [ ] 요청 수·토큰 제한
 - [ ] 재시도, 대체 모델, 서킷 브레이커
