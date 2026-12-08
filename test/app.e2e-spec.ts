@@ -1,25 +1,46 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { AppModule } from '../src/app.module';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+describe('POST /v1/chat/completions', () => {
+  let app: INestApplication;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('v1'); // main.ts와 똑같이
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app.close();
   });
+
+  it('올바른 요청이면 mock 응답을 반환한다', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/v1/chat/completions')
+      .send({ model: 'fast', messages: [{ role: 'user', content: '안녕' }] })
+      .expect(201);
+
+    expect(response.body).toEqual({ content: 'mock 응답: 안녕' });
+  });
+
+  it('messages가 비어 있으면 400을 반환한다', async () => {
+    await request(app.getHttpServer())
+      .post('/v1/chat/completions')
+      .send({ model: 'fast', messages: [] })
+      .expect(400);
+  });
+
+  it('없는 모델이면 400을 반환한다', async () => {
+    await request(app.getHttpServer())
+      .post('/v1/chat/completions')
+      .send({ model: 'abc', messages: [{ role: 'user', content: '안녕' }] })
+      .expect(400);
+  });
+
 });
