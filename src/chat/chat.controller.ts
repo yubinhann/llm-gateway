@@ -2,7 +2,7 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatBody, chatBodySchema } from './chat.schema';
 import { ZodValidationPipe } from './zod-validation.pipe';
-import { ApiKeyGuard } from 'src/api-keys/api-keys.guard';
+import { ApiKeyGuard } from '../api-keys/api-keys.guard';
 
 @Controller('chat')
 export class ChatController {

@@ -2,14 +2,25 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+
 
 describe('POST /v1/chat/completions', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
+    const fakePrisma = {
+      apiKey: {
+        findUnique: async () => ({ id: 'test', revokedAt: null }),
+      },
+    };
+
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(PrismaService)
+      .useValue(fakePrisma)
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('v1'); // main.ts와 똑같이
@@ -23,6 +34,7 @@ describe('POST /v1/chat/completions', () => {
   it('올바른 요청이면 mock 응답을 반환한다', async () => {
     const response = await request(app.getHttpServer())
       .post('/v1/chat/completions')
+      .set('Authorization', 'Bearer test-key')
       .send({ model: 'fast', messages: [{ role: 'user', content: '안녕' }] })
       .expect(201);
 
@@ -32,6 +44,7 @@ describe('POST /v1/chat/completions', () => {
   it('messages가 비어 있으면 400을 반환한다', async () => {
     await request(app.getHttpServer())
       .post('/v1/chat/completions')
+      .set('Authorization', 'Bearer test-key')
       .send({ model: 'fast', messages: [] })
       .expect(400);
   });
@@ -39,8 +52,16 @@ describe('POST /v1/chat/completions', () => {
   it('없는 모델이면 400을 반환한다', async () => {
     await request(app.getHttpServer())
       .post('/v1/chat/completions')
+      .set('Authorization', 'Bearer test-key')
       .send({ model: 'abc', messages: [{ role: 'user', content: '안녕' }] })
       .expect(400);
+  });
+
+  it('API 키가 없으면 401을 반환한다', async () => {
+    await request(app.getHttpServer())
+      .post('/v1/chat/completions')
+      .send({ model: 'fast', messages: [{ role: 'user', content: '안녕' }] })
+      .expect(401);
   });
 
 });
