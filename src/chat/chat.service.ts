@@ -1,11 +1,15 @@
-import { Injectable } from '@nestjs/common';
-import { ChatBody } from './chat.schema';
+import { Inject, Injectable } from '@nestjs/common';
+import { LLM_PROVIDER } from '../providers/llm-provider';
+import type { LlmProvider } from '../providers/llm-provider';
+import type { ChatBody } from './chat.schema';
 
 @Injectable()
 export class ChatService {
-    completions(body: ChatBody) {
-        const lastMessage = body.messages[body.messages.length - 1];
+    constructor(@Inject(LLM_PROVIDER) private readonly provider: LlmProvider) { }
 
-        return { content: `mock 응답: ${lastMessage.content}` };
+    async completions(body: ChatBody) {
+        const content = await this.provider.complete(body);
+
+        return { content };
     }
 }
