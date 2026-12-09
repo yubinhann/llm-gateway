@@ -20,6 +20,7 @@ export class GeminiProvider implements LlmProvider {
         let response: Response;
         try {
             response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
                 body: JSON.stringify({
                     systemInstruction: system.length
@@ -37,6 +38,7 @@ export class GeminiProvider implements LlmProvider {
         } catch (error) {
             if (signal.aborted) throw error; // 클라이언트가 취소
             if (timeout.aborted) throw new ProviderTimeoutError();
+            this.logger.error(error, (error as Error).cause); // 로그 추가
             throw new ProviderError(); // 네트워크 오류
         }
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Logger, Post, Res, UseGuards } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatBody, chatBodySchema } from './chat.schema';
 import { ZodValidationPipe } from './zod-validation.pipe';
@@ -9,6 +9,8 @@ import { RateLimitGuard } from '../ratelimit/rate-limit.guard';
 @Controller('chat')
 export class ChatController {
     constructor(private readonly chatService: ChatService) { }
+
+    private readonly logger = new Logger(ChatController.name);
 
     @Post('completions')
     @UseGuards(ApiKeyGuard, RateLimitGuard)
@@ -38,6 +40,7 @@ export class ChatController {
             res.end('data: [DONE]\n\n');
         } catch (error) {
             if (abort.signal.aborted) return;
+            this.logger.error(error); // 추가
             if (!res.headersSent) throw error;
             res.end(`data: ${JSON.stringify({ error: 'provider_error' })}\n\n`);
         }
