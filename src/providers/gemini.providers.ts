@@ -1,11 +1,11 @@
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { ChatBody } from '../chat/chat.schema';
 import type { LlmProvider } from './llm-provider';
+import { ProviderError, ProviderTimeoutError } from '../resilience/provider.error';
 
 interface GeminiChunk {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
 }
-
 @Injectable()
 export class GeminiProvider implements LlmProvider {
     private readonly logger = new Logger(GeminiProvider.name);
@@ -16,10 +16,10 @@ export class GeminiProvider implements LlmProvider {
         if (!model || !apiKey) throw new Error('GEMINI_MODEL, GEMINI_API_KEY가 필요합니다');
 
         const system = body.messages.filter((m) => m.role === 'system');
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
-            {
-                method: 'POST',
+        const timeout = AbortSignal.timeout(30_000);
+        let response: Response;
+        try {
+            response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
                 body: JSON.stringify({
                     systemInstruction: system.length
@@ -32,13 +32,17 @@ export class GeminiProvider implements LlmProvider {
                             parts: [{ text: m.content }],
                         })),
                 }),
-                signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
-            },
-        );
+                signal: AbortSignal.any([signal, timeout]),
+            });
+        } catch (error) {
+            if (signal.aborted) throw error; // 클라이언트가 취소
+            if (timeout.aborted) throw new ProviderTimeoutError();
+            throw new ProviderError(); // 네트워크 오류
+        }
 
         if (!response.ok || !response.body) {
             this.logger.error(`Gemini ${response.status}: ${await response.text()}`);
-            throw new BadGatewayException();
+            throw new ProviderError(response.status);
         }
 
         const decoder = new TextDecoder();
