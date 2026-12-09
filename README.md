@@ -16,7 +16,7 @@
 | Test | Jest, Supertest | 사용 중 |
 | Database | PostgreSQL | 사용 중 |
 | ORM | Prisma 7 | 사용 중 |
-| Cache / Rate limit | Redis | 예정 |
+| Cache / Rate limit | Redis | 사용 중 |
 | Load test | k6 | 예정 |
 | Infra / CI | Docker Compose, GitHub Actions | 예정 |
 
@@ -62,13 +62,16 @@ npm run test:e2e
 - 요청은 Zod 스키마와 Pipe로 검증하고, 스키마에서 타입을 추론합니다.
 - SSE로 응답을 스트리밍하고, 클라이언트 연결이 끊기면 AbortController로 제공자 호출을 취소합니다.
 - 서비스 코드를 바꾸지 않고 Mock 제공자를 Gemini 제공자로 교체했습니다.
+- Redis Lua 스크립트로 카운터 증가와 만료를 원자적으로 처리합니다.
+- Redis 장애 시에는 비용 보호를 위해 요청을 거절(503)합니다.
+- 고정 윈도우 방식이라 시간 경계에서 요청이 몰릴 수 있는 한계가 있습니다.
 
 ## 진행 상황
 
 - [x] 채팅 API, 요청 검증, Mock 제공자, e2e 테스트
 - [x] API 키 발급·인증
 - [x] SSE 스트리밍, 실제 제공자 연결
-- [ ] 요청 수·토큰 제한
+- [x] 요청 수·토큰 제한 (토큰 제한은 예정으로 남기기)
 - [ ] 재시도, 대체 모델, 서킷 브레이커
 - [ ] 사용량·비용 기록
 - [ ] 부하 테스트와 개선
