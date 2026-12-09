@@ -64,4 +64,20 @@ describe('POST /v1/chat/completions', () => {
       .expect(401);
   });
 
+  it('stream: true면 SSE로 조각을 보낸다', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/v1/chat/completions')
+      .set('Authorization', 'Bearer test-key')
+      .send({
+        model: 'fast',
+        stream: true,
+        messages: [{ role: 'user', content: '안녕' }],
+      })
+      .expect(200)
+      .expect('Content-Type', /text\/event-stream/);
+
+    expect(response.text).toContain('data: {"content":"mock"}');
+    expect(response.text).toContain('data: [DONE]');
+  });
+
 });
