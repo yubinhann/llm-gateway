@@ -4,13 +4,14 @@ import { ChatBody, chatBodySchema } from './chat.schema';
 import { ZodValidationPipe } from './zod-validation.pipe';
 import { ApiKeyGuard } from '../api-keys/api-keys.guard';
 import type { Response } from 'express';
+import { RateLimitGuard } from '../ratelimit/rate-limit.guard';
 
 @Controller('chat')
 export class ChatController {
     constructor(private readonly chatService: ChatService) { }
 
     @Post('completions')
-    @UseGuards(ApiKeyGuard)
+    @UseGuards(ApiKeyGuard, RateLimitGuard)
     async completions(
         @Body(new ZodValidationPipe(chatBodySchema)) body: ChatBody,
         @Res() res: Response,

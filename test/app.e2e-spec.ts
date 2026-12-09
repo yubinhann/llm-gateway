@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { LLM_PROVIDER } from '../src/providers/llm-provider';
 import { MockProvider } from '../src/providers/mock.provider';
+import { RedisService } from '../src/ratelimit/redis.service';
 
 describe('POST /v1/chat/completions', () => {
   let app: INestApplication;
@@ -23,6 +24,8 @@ describe('POST /v1/chat/completions', () => {
       .useValue(fakePrisma)
       .overrideProvider(LLM_PROVIDER)
       .useClass(MockProvider)
+      .overrideProvider(RedisService)
+      .useValue({ eval: async () => [1, 60] })
       .compile();
 
     app = moduleRef.createNestApplication();

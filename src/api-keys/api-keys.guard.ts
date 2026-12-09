@@ -18,6 +18,8 @@ export class ApiKeyGuard implements CanActivate {
 
         if (!apiKey || apiKey.revokedAt) throw new UnauthorizedException();
 
+        (request as Request & { apiKeyId?: string }).apiKeyId = apiKey.id;
+
         return true;
     }
 }
