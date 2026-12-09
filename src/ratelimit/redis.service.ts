@@ -1,10 +1,12 @@
+// redis.service.ts
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
 
 @Injectable()
 export class RedisService extends Redis implements OnModuleDestroy {
-    constructor() {
-        super(process.env.REDIS_URL ?? 'redis://localhost:6379', {
+    constructor(config: ConfigService) {
+        super(config.getOrThrow<string>('REDIS_URL'), {
             maxRetriesPerRequest: 1,
         });
     }
