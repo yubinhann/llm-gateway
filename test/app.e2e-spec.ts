@@ -3,7 +3,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
-
+import { LLM_PROVIDER } from '../src/providers/llm-provider';
+import { MockProvider } from '../src/providers/mock.provider';
 
 describe('POST /v1/chat/completions', () => {
   let app: INestApplication;
@@ -20,6 +21,8 @@ describe('POST /v1/chat/completions', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(fakePrisma)
+      .overrideProvider(LLM_PROVIDER)
+      .useClass(MockProvider)
       .compile();
 
     app = moduleRef.createNestApplication();
