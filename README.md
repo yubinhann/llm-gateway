@@ -1,7 +1,7 @@
 # llm-gateway
 
 여러 LLM 제공자를 하나의 API로 묶는 NestJS 게이트웨이입니다.
-학습과 설계 검증을 위한 개인 프로젝트이며, 현재는 가짜(Mock) 제공자로 동작합니다.
+학습과 설계 검증을 위한 개인 프로젝트이며, Gemini 연동하고 테스트는 Mock 제공자 사용하고 있습니다.
 
 ## 기술 스택
 
@@ -23,7 +23,7 @@
 ```bash
 npm install
 docker compose up -d
-# .env에 DATABASE_URL, ADMIN_TOKEN 설정
+# .env에 DATABASE_URL, ADMIN_TOKEN, GEMINI_API_KEY, GEMINI_MODEL 설정
 npx prisma migrate dev
 npx prisma generate
 npm run start:dev
@@ -35,14 +35,17 @@ npm run start:dev
 
 ```bash
 curl -X POST http://localhost:3000/v1/chat/completions \
+  -H "Authorization: Bearer 발급받은_키" \
   -H "Content-Type: application/json" \
-  -d '{"model":"fast","messages":[{"role":"user","content":"안녕"}]}'
+  -d '{"model":"fast","stream":true,"messages":[{"role":"user","content":"안녕 반가워"}]}'
 ```
 
 응답 (201)
 
 ```json
-{ "content": "mock 응답: 안녕" }
+{"content":"안녕하세요!"}
+{"content":" 반가워요. 오늘 어떤 일로 저를 찾아오셨나요? 무엇"}
+{"content":"이든 편하게 말씀해 주세요! 😊"}
 ```
 
 ## 테스트
@@ -55,12 +58,14 @@ npm run test:e2e
 
 - 제공자를 `LlmProvider` 인터페이스로 분리해, 서비스 코드 수정 없이 교체할 수 있게 했습니다.
 - 요청은 Zod 스키마와 Pipe로 검증하고, 스키마에서 타입을 추론합니다.
+- SSE로 응답을 스트리밍하고, 클라이언트 연결이 끊기면 AbortController로 제공자 호출을 취소합니다.
+- 서비스 코드를 바꾸지 않고 Mock 제공자를 Gemini 제공자로 교체했습니다.
 
 ## 진행 상황
 
 - [x] 채팅 API, 요청 검증, Mock 제공자, e2e 테스트
 - [x] API 키 발급·인증
-- [ ] SSE 스트리밍, 실제 제공자 연결
+- [x] SSE 스트리밍, 실제 제공자 연결
 - [ ] 요청 수·토큰 제한
 - [ ] 재시도, 대체 모델, 서킷 브레이커
 - [ ] 사용량·비용 기록
