@@ -43,11 +43,9 @@ export class FallbackProvider implements LlmProvider {
                     error instanceof CircuitOpenError ||
                     error instanceof ProviderError ||
                     error instanceof ProviderTimeoutError;
-                // 응답이 시작됐거나, 취소됐거나, 코드 버그라면 넘어가지 않아요
                 if (started || signal.aborted || !fallbackable) throw error;
 
                 this.logger.warn(`${name} 실패, 다음 제공자로 전환: ${(error as Error).message}`);
-                // 차단(503)보다 실제 원인(502, 504)을 알려줘요
                 if (firstError === undefined || firstError instanceof CircuitOpenError) {
                     firstError = error;
                 }

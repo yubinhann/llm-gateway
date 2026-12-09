@@ -53,7 +53,7 @@ export class GeminiProvider implements LlmProvider {
         for await (const bytes of response.body) {
             buffer += decoder.decode(bytes, { stream: true });
             const events = buffer.split(/\r?\n\r?\n/);
-            buffer = events.pop() ?? ''; // 덜 받은 조각은 남겨둬요
+            buffer = events.pop() ?? '';
 
             for (const event of events) {
                 if (!event.startsWith('data: ')) continue;

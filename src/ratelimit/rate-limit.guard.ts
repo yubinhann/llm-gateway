@@ -5,7 +5,7 @@ import {
 import type { Request, Response } from 'express';
 import { RedisService } from './redis.service';
 
-// 증가와 만료 설정을 한 번에 실행해요
+// 증가와 만료 설정을 한 번에 실행
 const SCRIPT = `
 local count = redis.call('INCR', KEYS[1])
 if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end

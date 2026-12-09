@@ -29,7 +29,7 @@ describe('POST /v1/chat/completions', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    app.setGlobalPrefix('v1'); // main.ts와 똑같이
+    app.setGlobalPrefix('v1');
     await app.init();
   });
 

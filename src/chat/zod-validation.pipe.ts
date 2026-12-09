@@ -1,4 +1,3 @@
-// src/chat/zod-validation.pipe.ts
 import { BadRequestException, PipeTransform } from '@nestjs/common';
 import { ZodType } from 'zod';
 

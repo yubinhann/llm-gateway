@@ -40,7 +40,7 @@ export class ChatController {
             res.end('data: [DONE]\n\n');
         } catch (error) {
             if (abort.signal.aborted) return;
-            this.logger.error(error); // 추가
+            this.logger.error(error);
             if (!res.headersSent) throw error;
             res.end(`data: ${JSON.stringify({ error: 'provider_error' })}\n\n`);
         }

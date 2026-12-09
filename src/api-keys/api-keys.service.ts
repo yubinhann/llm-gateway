@@ -11,6 +11,8 @@ export class ApiKeysService {
         const keyHash = createHash('sha256').update(key).digest('hex');
         const { id } = await this.prisma.apiKey.create({ data: { name, keyHash } });
 
-        return { id, name, key }; // 원문 키는 이때만 보여줘요
+        return { id, name, key };
+    }
+
     }
 }

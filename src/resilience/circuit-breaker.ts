@@ -28,7 +28,6 @@ export class CircuitBreaker {
             this.failures = 0;
             this.openedAt = null;
         } catch (error) {
-            // 클라이언트 취소와 400 같은 요청 오류는 장애로 안 세요
             const ignored = signal.aborted || (error instanceof ProviderError && !error.retryable);
             if (!ignored) {
                 this.failures++;

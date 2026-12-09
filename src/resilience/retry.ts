@@ -20,7 +20,6 @@ export async function* withRetry(
                 && error instanceof ProviderError && error.retryable;
             if (!canRetry) throw error;
 
-            // 대기 시간을 2배씩 늘리고, 약간의 무작위 값을 더해요
             await sleep(baseDelayMs * 2 ** attempt + Math.random() * 100, undefined, { signal });
         }
     }
