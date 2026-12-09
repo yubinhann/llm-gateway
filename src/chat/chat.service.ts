@@ -7,9 +7,13 @@ import type { ChatBody } from './chat.schema';
 export class ChatService {
     constructor(@Inject(LLM_PROVIDER) private readonly provider: LlmProvider) { }
 
-    async completions(body: ChatBody) {
-        const content = await this.provider.complete(body);
+    stream(body: ChatBody, signal: AbortSignal) {
+        return this.provider.stream(body, signal);
+    }
 
+    async completions(body: ChatBody, signal: AbortSignal) {
+        let content = '';
+        for await (const text of this.stream(body, signal)) content += text;
         return { content };
     }
 }
