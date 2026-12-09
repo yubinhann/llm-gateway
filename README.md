@@ -1,3 +1,5 @@
+![CI](https://github.com/yubinhann/llm-gateway/actions/workflows/ci.yml/badge.svg)
+
 # llm-gateway
 
 여러 LLM 제공자를 하나의 API로 묶는 NestJS 게이트웨이입니다.
