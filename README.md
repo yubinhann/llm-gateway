@@ -83,6 +83,13 @@ curl -N -X POST http://localhost:3000/v1/chat/completions \
 
 `stream`을 생략하면 `{ "content": "..." }` 형태로 한 번에 응답합니다(201).
 
+### 키 삭제
+
+```bash
+curl -i -X DELETE http://localhost:3000/admin/keys/<id> \
+  -H "Authorization: Bearer <ADMIN_TOKEN>"
+```
+
 ### 비스트리밍 요청의 주요 에러
 
 | 상태 | 상황 |
@@ -128,11 +135,10 @@ npm run test:e2e   # API 테스트 (DB, Redis, 제공자는 가짜 사용)
 - 고정 윈도우 방식이라 시간 경계에서 요청이 몰릴 수 있습니다.
 - 서킷 상태가 서버 메모리에 있어 인스턴스마다 따로 동작합니다.
 - 응답을 받는 도중의 타임아웃은 아직 별도로 분류하지 않습니다.
-- 키 폐기 API가 아직 없습니다.
 
 ## 로드맵
 
 - [x] 대체 제공자 전환
-- [ ] 키 폐기 API
+- [x] 키 폐기 API
 - [ ] 토큰·비용 기록과 토큰 제한
 - [ ] k6 부하 테스트와 개선

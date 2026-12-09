@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -14,5 +14,12 @@ export class ApiKeysService {
         return { id, name, key };
     }
 
+    async revoke(id: string) {
+        const { count } = await this.prisma.apiKey.updateMany({
+            where: { id, revokedAt: null },
+            data: { revokedAt: new Date() },
+        });
+
+        if (count === 0) throw new NotFoundException();
     }
 }

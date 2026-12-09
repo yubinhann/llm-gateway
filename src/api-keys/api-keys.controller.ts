@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../chat/zod-validation.pipe';
 import { AdminGuard } from './admin.guard';
@@ -14,5 +14,11 @@ export class ApiKeysController {
     @Post()
     create(@Body(new ZodValidationPipe(createKeySchema)) body: z.infer<typeof createKeySchema>) {
         return this.apiKeysService.create(body.name);
+    }
+
+    @Delete(':id')
+    @HttpCode(204)
+    revoke(@Param('id', ParseUUIDPipe) id: string) {
+        return this.apiKeysService.revoke(id);
     }
 }
