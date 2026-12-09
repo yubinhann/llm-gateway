@@ -12,9 +12,8 @@ describe('POST /v1/chat/completions', () => {
 
   beforeAll(async () => {
     const fakePrisma = {
-      apiKey: {
-        findUnique: async () => ({ id: 'test', revokedAt: null }),
-      },
+      apiKey: { findUnique: async () => ({ id: 'test', revokedAt: null }) },
+      requestLog: { create: async () => ({}), groupBy: async () => [] },   // 이 줄이 추가돼요
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -22,10 +21,10 @@ describe('POST /v1/chat/completions', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(fakePrisma)
-      .overrideProvider(LLM_PROVIDER)
-      .useClass(MockProvider)
       .overrideProvider(RedisService)
       .useValue({ eval: async () => [1, 60] })
+      .overrideProvider(LLM_PROVIDER)
+      .useClass(MockProvider)
       .compile();
 
     app = moduleRef.createNestApplication();

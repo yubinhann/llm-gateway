@@ -1,16 +1,14 @@
 import { Logger } from '@nestjs/common';
 import type { ChatBody } from '../chat/chat.schema';
-import type { LlmProvider } from '../providers/llm-provider';
+import type { LlmProvider, ProviderInfo } from '../providers/llm-provider';
 import { CircuitBreaker, CircuitOpenError } from './circuit-breaker';
 import { ProviderError, ProviderTimeoutError } from './provider.error';
 import { withRetry } from './retry';
-
 export interface NamedProvider {
     name: string;
     provider: LlmProvider;
 }
 
-/** 우선순위대로 시도하고, 응답이 시작되기 전에 실패하면 다음 제공자로 넘어가요 */
 export class FallbackProvider implements LlmProvider {
     private readonly logger = new Logger(FallbackProvider.name);
     private readonly breakers = new Map<string, CircuitBreaker>();
@@ -23,7 +21,7 @@ export class FallbackProvider implements LlmProvider {
         for (const { name } of providers) this.breakers.set(name, this.newBreaker());
     }
 
-    async *stream(body: ChatBody, signal: AbortSignal): AsyncIterable<string> {
+    async *stream(body: ChatBody, signal: AbortSignal, info?: ProviderInfo): AsyncIterable<string> {
         let firstError: unknown;
 
         for (const { name, provider } of this.providers) {
@@ -34,7 +32,9 @@ export class FallbackProvider implements LlmProvider {
                     () => withRetry(() => provider.stream(body, signal), signal, 2, this.retryDelayMs),
                     signal,
                 )) {
+                    if (!started && info) info.provider = name;
                     started = true;
+                    this.logger.log(`DEBUG info=${info ? '있음' : '없음'} name=${name}`);
                     yield text;
                 }
                 return;

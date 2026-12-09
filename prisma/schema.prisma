@@ -3,15 +3,6 @@
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
-// generator client {
-//  provider = "prisma-client"
-//  output   = "../generated/prisma"
-// }
-
-// datasource db {
-//  provider = "postgresql"
-// }
-
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
@@ -28,4 +19,17 @@ model ApiKey {
   keyHash   String    @unique
   revokedAt DateTime?
   createdAt DateTime  @default(now())
+  requests  RequestLog[]
+}
+
+model RequestLog {
+  id        String   @id @default(uuid())
+  apiKeyId  String
+  apiKey    ApiKey   @relation(fields: [apiKeyId], references: [id])
+  provider  String?
+  status    String
+  latencyMs Int
+  createdAt DateTime @default(now())
+
+  @@index([apiKeyId, createdAt])
 }

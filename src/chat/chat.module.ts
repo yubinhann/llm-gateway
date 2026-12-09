@@ -9,8 +9,10 @@ import { GroqProvider } from '../providers/groq.providers';
 import { FallbackProvider } from '../resilience/fallback.provider';
 import { RedisService } from '../ratelimit/redis.service';
 import { RateLimitGuard } from '../ratelimit/rate-limit.guard';
+import { UsageModule } from '../usage/usage.module';
 
 @Module({
+  imports: [UsageModule],
   controllers: [ChatController],
   providers: [
     ChatService,

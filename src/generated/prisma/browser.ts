@@ -22,3 +22,8 @@ export * from './enums';
  * 
  */
 export type ApiKey = Prisma.ApiKeyModel
+/**
+ * Model RequestLog
+ * 
+ */
+export type RequestLog = Prisma.RequestLogModel

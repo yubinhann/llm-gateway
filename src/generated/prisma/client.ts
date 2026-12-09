@@ -44,3 +44,8 @@ export { Prisma }
  * 
  */
 export type ApiKey = Prisma.ApiKeyModel
+/**
+ * Model RequestLog
+ * 
+ */
+export type RequestLog = Prisma.RequestLogModel
