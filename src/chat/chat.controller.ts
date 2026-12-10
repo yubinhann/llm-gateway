@@ -57,7 +57,6 @@ export class ChatController {
             if (!res.headersSent) throw error;
             res.end(`data: ${JSON.stringify({ error: 'provider_error' })}\n\n`);
         } finally {
-            this.logger.log(`DEBUG finally info=${JSON.stringify(info)}`);
             this.usageService.record({
                 apiKeyId: req.apiKeyId,
                 provider: info.provider,
