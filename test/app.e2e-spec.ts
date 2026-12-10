@@ -13,7 +13,11 @@ describe('POST /v1/chat/completions', () => {
   beforeAll(async () => {
     const fakePrisma = {
       apiKey: { findUnique: async () => ({ id: 'test', revokedAt: null }) },
-      requestLog: { create: async () => ({}), groupBy: async () => [] },   // 이 줄이 추가돼요
+      requestLog: {
+        create: async () => ({}),
+        createMany: async () => ({ count: 0 }),
+        groupBy: async () => [],
+      },
     };
 
     const moduleRef = await Test.createTestingModule({
