@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { ApiKeyCache } from './api-key-cache';
 
 @Injectable()
 export class ApiKeysService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(private readonly prisma: PrismaService, private readonly cache: ApiKeyCache,) { }
 
     async create(name: string) {
         const key = `gw_${randomBytes(32).toString('base64url')}`;
@@ -13,7 +14,6 @@ export class ApiKeysService {
 
         return { id, name, key };
     }
-
     async revoke(id: string) {
         const { count } = await this.prisma.apiKey.updateMany({
             where: { id, revokedAt: null },
@@ -21,5 +21,7 @@ export class ApiKeysService {
         });
 
         if (count === 0) throw new NotFoundException();
+
+        this.cache.invalidate(id);
     }
 }
